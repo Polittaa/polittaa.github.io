@@ -44,9 +44,18 @@ function renderProjects(){
   const active=document.querySelector('[data-filter].active')?.dataset.filter||'all';card.hidden=active!=='all'&&active!==p.status;grid.insertBefore(card,grid.querySelector('[data-project="academic"]'));
   if(p.id==='vestigia'){const f=document.getElementById('featured-vestigia');if(f){f.querySelector('.status').textContent=status.textContent;f.querySelector('p').textContent=p.description[language];}}
  }
+ applyProjectFilter();
+}
+function applyProjectFilter(){
+ const active=document.querySelector('[data-filter].active')?.dataset.filter||'all';
+ const cards=[...document.querySelectorAll('#projects [data-project]')];
+ cards.forEach(c=>c.hidden=active!=='all'&&c.dataset.project!==active);
+ const empty=document.getElementById('projects-empty');
+ empty.hidden=cards.some(c=>!c.hidden);
+ empty.querySelector('strong').textContent=translations[active==='completed'?'t164':'t162'][language==='pt'?1:0];
 }
 const filters=[...document.querySelectorAll('[data-filter]')];
-filters.forEach(b=>b.addEventListener('click',()=>{filters.forEach(f=>{f.classList.toggle('active',f===b);f.setAttribute('aria-pressed',String(f===b));});document.querySelectorAll('[data-project]').forEach(c=>c.hidden=b.dataset.filter!=='all'&&c.dataset.project!==b.dataset.filter);}));
+filters.forEach(b=>b.addEventListener('click',()=>{filters.forEach(f=>{f.classList.toggle('active',f===b);f.setAttribute('aria-pressed',String(f===b));});applyProjectFilter();}));
 // Native accessible dialogs provide deeper project and case-method information.
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.open).showModal()));
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
